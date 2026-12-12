@@ -5,7 +5,6 @@ import argparse
 from svgpathtools import svg2paths, parse_path
 from functools import cmp_to_key
 from math import ceil
-from PIL import Image
 
 PITCH = 2 # how close together to place dots in mm
 # paper size in mm
@@ -87,16 +86,6 @@ def write_ibe(dots, bounds, filename, paper_size):
     for x, y in dots:
       f.write(f"{x-xmin:.2f}:{y-ymin:.2f}\n")
 
-def write_image(dots, bounds, filename):
-  xmin, xmax, ymin, ymax = bounds
-  width = ceil(xmax - xmin) + 10
-  height = ceil(ymax - ymin) + 10
-  im = Image.new("RGB", (width, height), "#000")
-  for dot in dots:
-    x, y = dot
-    im.putpixel((round(x - xmin + 5), round(y - ymin + 5)), (0,255,0))
-  im.save(filename)
-
 if __name__ == '__main__':
   # parse paths
   paths, attributes = svg2paths(args.svg_file)
@@ -104,4 +93,3 @@ if __name__ == '__main__':
   dots, bounds = paths_to_dots(paths, attributes, PAPER_SIZES[args.paper_size])
   print(bounds)
   write_ibe(dots, bounds, args.svg_file + ".ibe", args.paper_size)
-  write_image(dots, bounds, args.svg_file + ".jpeg")
