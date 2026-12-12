@@ -85,7 +85,7 @@ def write_ibe(dots, bounds, filename, paper_size):
   with open(filename, "w", encoding="utf-8") as f:
     f.write(ibe_header(paper_size) + "\n")
     for x, y in dots:
-      f.write(f"{x-xmin:.2f} {y-ymin:.2f}\n")
+      f.write(f"{x-xmin:.2f}:{y-ymin:.2f}\n")
 
 def write_image(dots, bounds, filename):
   xmin, xmax, ymin, ymax = bounds
