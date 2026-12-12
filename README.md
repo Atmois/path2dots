@@ -4,6 +4,8 @@ Convert an SVG image into dots to be printed on the Braille embosser.
 
 ## HBTG: like IBTG but worse in a multitude of ways
 
+![Screenshot showing a CLI printing the first 25 lines of a generated IBE file, which consists of a header followed by a list of co-ordinates. On the right is a window showing the preview, with dots plotted as green pixels on a black background. The image shows a snowman.](./screenshot.png)
+
 It's a python script that takes an `svg` and converts it into `ibe` (Index Braille) file. To preview the file, use `ibe_preview.py`
 
 ## Usage
