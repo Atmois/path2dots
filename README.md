@@ -15,13 +15,6 @@ It creates `file.ibe` (with the same name as input file).
 
 Optionally specify paper size with `--paper-size` argument. I only implemented `a4` so far. Optionally specify output file with `--out-file`.
 
-## Sit back and admire your handywork
-
-The `ibe_preview` script opens a Pygame window and draws green pixels where the dots will be plotted, rounded to the nearest 0.5mm.
-```
-python3 ibe_preview.py angry-face.ibe
-```
-
 Script usage, printed with `-h` option:
 ```
 usage: path2dots [-h] [--paper-size {a4}] [--out-file OUT_FILE] svg_file
@@ -33,6 +26,24 @@ options:
   -h, --help            show this help message and exit
   --paper-size, -p {a4}
   --out-file, -o OUT_FILE
+```
+
+## Sit back and admire your handywork
+
+The `ibe_preview` script opens a Pygame window and draws green pixels where the dots will be plotted, rounded to the nearest 0.5mm.
+```
+python3 ibe_preview.py angry-face.ibe
+```
+
+Script usage, printed with `-h` option:
+```
+usage: ibe_preview [-h] ibe_file
+
+positional arguments:
+  ibe_file
+
+options:
+  -h, --help  show this help message and exit
 ```
 
 ## Installation

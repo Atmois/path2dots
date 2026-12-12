@@ -8,7 +8,7 @@ COLOURS = {
 }
 
 # arguments
-parser = argparse.ArgumentParser("path2dots")
+parser = argparse.ArgumentParser("ibe_preview")
 parser.add_argument("ibe_file")
 args = parser.parse_args(sys.argv[1:])
 
