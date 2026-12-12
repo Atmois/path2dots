@@ -10,7 +10,7 @@ from PIL import Image
 PITCH = 2 # how close together to place dots in mm
 # paper size in mm
 PAPER_SIZES = {
-  "a4": (197, 210)
+  "a4": (210, 297)
 }
 # number of Braille cells by paper size
 PAPER_CHARS = {
