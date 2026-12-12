@@ -90,7 +90,7 @@ def paths_to_dots(paths, attributes, paper_size, margin):
 def ibe_header(paper_size):
   paper_width, paper_length = PAPER_SIZES[paper_size]
   chars_per_line, lines_per_page = PAPER_CHARS[paper_size]
-  return f"DPA172,CH{chars_per_line},LP{lines_per_page},GS1,MI1,FO0,BI0,TM0,DP2,AT0,BT0,LS1,TD0,PL{paper_length}0,PW{paper_width}0,LO0,MC1;FOR0:0,WX{paper_width},HY{paper_length};"
+  return f"DPA172,CH{chars_per_line},LP{lines_per_page},GS1,MI1,FO0,BI0,TM0,DP2,AT0,BT0,LS1,TD0,PL{paper_length}0,PW{paper_width}0,LO0,MC1;FOR0:0,WX{paper_width},HY{paper_length};"
 
 def write_ibe(dots, bounds, filename, paper_size):
   xmin, xmax, ymin, ymax = bounds
@@ -98,6 +98,7 @@ def write_ibe(dots, bounds, filename, paper_size):
     f.write(ibe_header(paper_size) + "\n")
     for x, y in dots:
       f.write(f"{x-xmin:.2f}:{y-ymin:.2f}\n")
+    f.write(";")
 
 if __name__ == '__main__':
   # parse paths
