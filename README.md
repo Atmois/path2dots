@@ -15,6 +15,13 @@ It creates `file.svg.ibe`.
 
 Specify paper size with `--paper-size` argument. I only implemented `a4` so far.
 
+## Sit back and admire your handywork
+
+The `ibe_preview` script opens a Pygame window and draws green pixels where the dots will be plotted, rounded to the nearest 0.5mm.
+```
+python3 ibe_preview.py angry-face.ibe
+```
+
 ## Installation
 
 Make yourself a virtual environment and install the dependencies.
@@ -26,6 +33,15 @@ source ./env/bin/activate
 Then `pip3 install` the following
 ```
 svgpathtools # for parsing the svg
+```
+
+Also depends on `pygame`, installed via `pip`, or vie package manager, e.g., 
+```
+sudo apt install python3-pygame
+```
+or
+```
+sudo dnf install python3-pygame
 ```
 
 ## Vtracer to make a raster into a vector
