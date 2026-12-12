@@ -11,15 +11,28 @@ It's a python script that takes an `svg` and converts it into `ibe` (Index Brail
 ```
 python3 path2dots.py file.svg
 ```
-It creates `file.svg.ibe`.
+It creates `file.ibe` (with the same name as input file).
 
-Specify paper size with `--paper-size` argument. I only implemented `a4` so far.
+Optionally specify paper size with `--paper-size` argument. I only implemented `a4` so far. Optionally specify output file with `--out-file`.
 
 ## Sit back and admire your handywork
 
 The `ibe_preview` script opens a Pygame window and draws green pixels where the dots will be plotted, rounded to the nearest 0.5mm.
 ```
 python3 ibe_preview.py angry-face.ibe
+```
+
+Script usage, printed with `-h` option:
+```
+usage: path2dots [-h] [--paper-size {a4}] [--out-file OUT_FILE] svg_file
+
+positional arguments:
+  svg_file
+
+options:
+  -h, --help            show this help message and exit
+  --paper-size, -p {a4}
+  --out-file, -o OUT_FILE
 ```
 
 ## Installation
