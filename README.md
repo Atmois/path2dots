@@ -11,23 +11,21 @@ It's a python script that takes an `svg` and converts it into `ibe` (Index Brail
 ```
 python3 path2dots.py file.svg
 ```
-It creates `file.svg.ibe` and `file.svg.jpeg`.
-
+It creates `file.svg.ibe`.
 
 Specify paper size with `--paper-size` argument. I only implemented `a4` so far.
 
 ## Installation
 
-Make yoruself a virtual environment and install the dependencies.
+Make yourself a virtual environment and install the dependencies.
 ```
 python3 -m venv env
 source ./env/bin/activate
 ```
 
-Then `pip33 install` the following
+Then `pip3 install` the following
 ```
 svgpathtools # for parsing the svg
-pillow # for PIL, draws the jpeg
 ```
 
 ## Vtracer to make a raster into a vector
