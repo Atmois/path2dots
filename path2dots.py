@@ -18,7 +18,7 @@ PAPER_CHARS = {
 }
 
 # arguments
-parser = argparse.ArgumentParser("console-presenter-view")
+parser = argparse.ArgumentParser("path2dots")
 parser.add_argument("svg_file")
 parser.add_argument("--paper-size", choices=list(PAPER_SIZES.keys()), default="a4")
 args = parser.parse_args(sys.argv[1:])
