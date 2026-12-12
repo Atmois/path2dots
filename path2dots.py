@@ -7,6 +7,7 @@ from functools import cmp_to_key
 from math import ceil
 
 PITCH = 2 # how close together to place dots in mm
+MARGIN = 15.0 # margin surrounding image in mm
 # paper size in mm
 PAPER_SIZES = {
   "a4": (210, 297)
@@ -22,18 +23,21 @@ parser.add_argument("svg_file")
 parser.add_argument("--paper-size", choices=list(PAPER_SIZES.keys()), default="a4")
 args = parser.parse_args(sys.argv[1:])
 
-def to_rounded_point(p, scale_factor):
-  return (round(p.real * scale_factor, 2), round(p.imag * scale_factor, 2))
+def to_rounded_point(p, scale_factor, x_offset, y_offset):
+  return (
+    round((p.real * scale_factor) + x_offset, 2),
+    round((p.imag * scale_factor) + y_offset, 2)
+  )
 
-def path_to_dots(seg, dots, scale_factor):
+def path_to_dots(seg, dots, scale_factor, x_offset, y_offset):
   step = PITCH / ceil(seg.length() * scale_factor)  
   pos = 0
   while pos < 1:
-    dots.add(to_rounded_point(seg.point(pos), scale_factor))
+    dots.add(to_rounded_point(seg.point(pos), scale_factor, x_offset, y_offset))
     pos += step
-  dots.add(to_rounded_point(seg.point(1), scale_factor))
+  dots.add(to_rounded_point(seg.point(1), scale_factor, x_offset, y_offset))
 
-def paths_to_dots(paths, attributes, paper_size):
+def paths_to_dots(paths, attributes, paper_size, margin):
   dots = set()
   xmin = None
   xmax = None
@@ -55,14 +59,17 @@ def paths_to_dots(paths, attributes, paper_size):
     parsed_paths.append(path)
 
   # compute scale factor to fit svg to paper
-  scale_factor = paper_size[0] / (xmax - xmin)
-  if (ymax - ymin) * scale_factor > paper_size[1]: # too big, do other way
-    scale_factor = paper_size[1] / (ymax - ymin)
+  paper_width = paper_size[0] - (2 * margin)
+  paper_height = paper_size[1] - (2 * margin)
+
+  scale_factor = paper_width / (xmax - xmin)
+  if (ymax - ymin) * scale_factor > paper_height: # too big, do other way
+    scale_factor = paper_height / (ymax - ymin)
   print(scale_factor)
   # plot paths as dots
   for path in parsed_paths:
     for seg in path:
-      path_to_dots(seg, dots, scale_factor) # that dots array is passed by reference because python is confusing 
+      path_to_dots(seg, dots, scale_factor, margin, margin) # that dots array is passed by reference because python is confusing 
 
   # embosser expects dots sorted by y value then x value, so it can print them in order
   dots = list(dots)
@@ -90,6 +97,6 @@ if __name__ == '__main__':
   # parse paths
   paths, attributes = svg2paths(args.svg_file)
 
-  dots, bounds = paths_to_dots(paths, attributes, PAPER_SIZES[args.paper_size])
+  dots, bounds = paths_to_dots(paths, attributes, PAPER_SIZES[args.paper_size], MARGIN)
   print(bounds)
   write_ibe(dots, bounds, args.svg_file + ".ibe", args.paper_size)
