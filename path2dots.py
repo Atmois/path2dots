@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 import sys
+from pathlib import Path
 import argparse
 from svgpathtools import svg2paths, parse_path
 from functools import cmp_to_key
@@ -20,7 +21,8 @@ PAPER_CHARS = {
 # arguments
 parser = argparse.ArgumentParser("path2dots")
 parser.add_argument("svg_file")
-parser.add_argument("--paper-size", choices=list(PAPER_SIZES.keys()), default="a4")
+parser.add_argument("--paper-size", "-p", choices=list(PAPER_SIZES.keys()), default="a4")
+parser.add_argument("--out-file", "-o", default=None)
 args = parser.parse_args(sys.argv[1:])
 
 def to_rounded_point(p, scale_factor, x_offset, y_offset):
@@ -99,8 +101,15 @@ def write_ibe(dots, bounds, filename, paper_size):
 
 if __name__ == '__main__':
   # parse paths
-  paths, attributes = svg2paths(args.svg_file)
+  svg_filepath = Path(args.svg_file)
+  if not svg_filepath.is_file():
+    print("ERROR: svg file not found.")
+    sys.exit(2)
+
+  ibe_filepath = args.out_file or svg_filepath.stem + ".ibe"
+
+  paths, attributes = svg2paths(svg_filepath)
 
   dots, bounds = paths_to_dots(paths, attributes, PAPER_SIZES[args.paper_size], MARGIN)
-  print(bounds)
-  write_ibe(dots, bounds, args.svg_file + ".ibe", args.paper_size)
+
+  write_ibe(dots, bounds, ibe_filepath, args.paper_size)
