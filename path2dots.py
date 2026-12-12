@@ -54,7 +54,11 @@ def paths_to_dots(paths, attributes, paper_size, margin):
   # parse paths and compute bounds
   parsed_paths = []
   for _, v in enumerate(attributes):
-    path = parse_path(v['d'])
+    path_d = v.get('d')
+    if not path_d:
+      print("WARNING: unhandled path ", v)
+      continue
+    path = parse_path(path_d)
     xmin, xmax, ymin, ymax = update_bbox(path, xmin, xmax, ymin, ymax)
     parsed_paths.append(path)
 
