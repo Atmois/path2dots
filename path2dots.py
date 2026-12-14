@@ -32,7 +32,13 @@ def to_rounded_point(p, scale_factor, x_offset, y_offset):
   )
 
 def path_to_dots(seg, dots, scale_factor, x_offset, y_offset):
-  step = PITCH / ceil(seg.length() * scale_factor)  
+  try:
+    step = PITCH / ceil(seg.length() * scale_factor)  
+  except ZeroDivisionError:
+    # zero length means start == end. plot the start point
+    dots.add(to_rounded_point(seg.start, scale_factor, x_offset, y_offset))
+    return
+
   pos = 0
   while pos < 1:
     dots.add(to_rounded_point(seg.point(pos), scale_factor, x_offset, y_offset))
