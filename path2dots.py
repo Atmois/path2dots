@@ -5,14 +5,14 @@ from pathlib import Path
 import argparse
 from svgpathtools import svg2paths, parse_path
 from functools import cmp_to_key
-from math import ceil
+from math import ceil, sqrt
 
 PITCH = 2 # how close together to place dots in mm
 MARGIN = 15.0 # margin surrounding image in mm
-# paper size in mm
-PAPER_SIZES = {
-  "a4": (210, 297)
-}
+A3_LONG_SIDE = 420 # length of the long side of a3 paper in mm. largest the embosser can take
+PAPER_SIZES = [
+  'a3', 'a4', 'a5'
+]
 # number of Braille cells by paper size
 PAPER_CHARS = {
   "a4": (35, 29)
@@ -21,9 +21,17 @@ PAPER_CHARS = {
 # arguments
 parser = argparse.ArgumentParser("path2dots")
 parser.add_argument("svg_file")
-parser.add_argument("--paper-size", "-p", choices=list(PAPER_SIZES.keys()), default="a4")
+parser.add_argument("--paper-size", "-p", choices=list(PAPER_SIZES), default="a4")
 parser.add_argument("--out-file", "-o", default=None)
 args = parser.parse_args(sys.argv[1:])
+
+def calculate_paper_size(paper_size):
+  long_side = A3_LONG_SIDE
+  for _ in range(PAPER_SIZES.index(paper_size)):
+    long_side = long_side / sqrt(2)
+
+  short_side = long_side / sqrt(2)
+  return (round(short_side), round(long_side))
 
 def to_rounded_point(p, scale_factor, x_offset, y_offset):
   return (
@@ -94,8 +102,8 @@ def paths_to_dots(paths, attributes, paper_size, margin):
   return dots, (xmin * scale_factor, xmax * scale_factor, ymin * scale_factor, ymax * scale_factor)
 
 def ibe_header(paper_size):
-  paper_width, paper_length = PAPER_SIZES[paper_size]
-  chars_per_line, lines_per_page = PAPER_CHARS[paper_size]
+  paper_width, paper_length = paper_size
+  chars_per_line, lines_per_page = PAPER_CHARS["a4"]
   return f"DPA172,CH{chars_per_line},LP{lines_per_page},GS1,MI1,FO0,BI0,TM0,DP2,AT0,BT0,LS1,TD0,PL{paper_length}0,PW{paper_width}0,LO0,MC1;FOR0:0,WX{paper_width},HY{paper_length};"
 
 def write_ibe(dots, bounds, filename, paper_size):
@@ -117,6 +125,7 @@ if __name__ == '__main__':
 
   paths, attributes = svg2paths(svg_filepath)
 
-  dots, bounds = paths_to_dots(paths, attributes, PAPER_SIZES[args.paper_size], MARGIN)
+  paper_size = calculate_paper_size(args.paper_size)
+  dots, bounds = paths_to_dots(paths, attributes, paper_size, MARGIN)
 
-  write_ibe(dots, bounds, ibe_filepath, args.paper_size)
+  write_ibe(dots, bounds, ibe_filepath, paper_size)
