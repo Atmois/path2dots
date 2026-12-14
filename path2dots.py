@@ -23,14 +23,18 @@ parser = argparse.ArgumentParser("path2dots")
 parser.add_argument("svg_file")
 parser.add_argument("--paper-size", "-p", choices=list(PAPER_SIZES), default="a4")
 parser.add_argument("--out-file", "-o", default=None)
+parser.add_argument("--landscape", "-l", action="store_true", default=False)
 args = parser.parse_args(sys.argv[1:])
 
-def calculate_paper_size(paper_size):
+def calculate_paper_size(paper_size, flip):
   long_side = A3_LONG_SIDE
   for _ in range(PAPER_SIZES.index(paper_size)):
     long_side = long_side / sqrt(2)
 
   short_side = long_side / sqrt(2)
+  if flip:
+    return (round(long_side), round(short_side))
+
   return (round(short_side), round(long_side))
 
 def to_rounded_point(p, scale_factor, x_offset, y_offset):
@@ -91,28 +95,43 @@ def paths_to_dots(paths, attributes, paper_size, margin):
     for seg in path:
       path_to_dots(seg, dots, scale_factor, margin, margin) # that dots array is passed by reference because python is confusing 
 
-  # embosser expects dots sorted by y value then x value, so it can print them in order
-  dots = list(dots)
-  def comp(p1, p2):
-    x1, y1 = p1
-    x2, y2 = p2
-    return x1 - x2 if y1 == y2 else y1 - y2
-
-  dots = sorted(dots, key=cmp_to_key(comp))
   return dots, (xmin * scale_factor, xmax * scale_factor, ymin * scale_factor, ymax * scale_factor)
 
-def ibe_header(paper_size):
-  paper_width, paper_length = paper_size
+def ibe_header(paper_width, paper_length):
   chars_per_line, lines_per_page = PAPER_CHARS["a4"]
   return f"DPA172,CH{chars_per_line},LP{lines_per_page},GS1,MI1,FO0,BI0,TM0,DP2,AT0,BT0,LS1,TD0,PL{paper_length}0,PW{paper_width}0,LO0,MC1;FOR0:0,WX{paper_width},HY{paper_length};"
 
-def write_ibe(dots, bounds, filename, paper_size):
+def write_ibe(dots, bounds, filename, paper_size, flip):
   xmin, xmax, ymin, ymax = bounds
+  if flip:
+    hy, wx = paper_size
+  else:
+    wx, hy = paper_size
   with open(filename, "w", encoding="utf-8") as f:
-    f.write(ibe_header(paper_size) + "\n")
+    f.write(ibe_header(wx, hy) + "\n")
     for x, y in dots:
-      f.write(f"{x-xmin:.2f}:{y-ymin:.2f}\n")
+      p1 = y-ymin if flip else x-xmin
+      p2 = hy - (x-xmin) if flip else y-ymin
+
+      f.write(f"{p1:.2f}:{p2:.2f}\n")
     f.write(";")
+
+def sort_dots(dots, flip):
+  # embosser expects dots sorted by y value then x value, so it can print them in order
+  def comp(p1, p2):
+    x1, y1 = p1
+    x2, y2 = p2
+    if flip and x1 == x2:
+      return y1 - y2
+    elif flip:
+      return x1 - x2
+    elif y1 == y2:
+      return x1 - x2
+    else:
+      return y1 - y2
+
+  dots = sorted(dots, key=cmp_to_key(comp))
+  return dots
 
 if __name__ == '__main__':
   # parse paths
@@ -125,7 +144,8 @@ if __name__ == '__main__':
 
   paths, attributes = svg2paths(svg_filepath)
 
-  paper_size = calculate_paper_size(args.paper_size)
+  paper_size = calculate_paper_size(args.paper_size, args.landscape)
   dots, bounds = paths_to_dots(paths, attributes, paper_size, MARGIN)
+  dots = sort_dots(list(dots), args.landscape)
 
-  write_ibe(dots, bounds, ibe_filepath, paper_size)
+  write_ibe(dots, bounds, ibe_filepath, paper_size, args.landscape)
