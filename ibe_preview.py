@@ -15,13 +15,24 @@ args = parser.parse_args(sys.argv[1:])
 
 coordinate_multiplier = 2
 
+def get_dimensions(header):
+  start_index = header.find("FOR")
+  header = header[start_index + 4:]
+  wx_index = header.index("WX") + 2
+  wx_offset = header[wx_index:].find(",")
+  hy_index = header.index("HY") + 2
+  hy_offset = header[hy_index:].find(";")
+  wx = int(header[wx_index:wx_index + wx_offset])
+  hy = int(header[hy_index:hy_index + hy_offset])
+
+  return (coordinate_multiplier * wx, coordinate_multiplier * hy)
+
 def read_ibe(filename):
   points = []
   dimensions = None
   with open(filename) as f:
     header = next(f)
-    # TODO extract the floating window dimensions
-    dimensions = (coordinate_multiplier * 210, coordinate_multiplier * 297)
+    dimensions = get_dimensions(header)
     for line in f:
       try:
         line = line.replace(";", "").strip()
