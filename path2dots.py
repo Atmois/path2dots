@@ -37,28 +37,30 @@ def calculate_cell_parameters(paper_width, paper_length):
   lines_per_page = floor(paper_length / vertical_spacing)
   return cells_per_line, lines_per_page
 
-def to_rounded_point(p, scale_factor, rotate, x_offset, y_offset, paper_width):
+def to_rounded_point(p, scale_factor, rotate, x_offset, y_offset):
   def transform(v, scale, translate):
     return (v * scale) + translate
 
-  p1 = transform(p.imag, -scale_factor, paper_width + y_offset) if rotate else transform(p.real, scale_factor, x_offset)
-  p2 = transform(p.real, scale_factor, y_offset) if rotate else transform(p.imag, scale_factor, y_offset)
+  # for rotated, we swap x and y and then mirror the x-coordinates
+  # x = width / 2 - (x - width / 2) = width - x = -x + width
+  p1 = transform(p.imag, -scale_factor, y_offset) if rotate else transform(p.real, scale_factor, x_offset)
+  p2 = transform(p.real, scale_factor, x_offset) if rotate else transform(p.imag, scale_factor, y_offset)
 
   return (round(p1, 2), round(p2, 2))
 
-def path_to_dots(seg, dots, scale_factor, rotate, x_offset, y_offset, paper_width):
+def path_to_dots(seg, dots, scale_factor, rotate, x_offset, y_offset):
   try:
     step = PITCH / ceil(seg.length() * scale_factor)  
   except ZeroDivisionError:
     # zero length means start == end. plot the start point
-    dots.add(to_rounded_point(seg.start, scale_factor, rotate, x_offset, y_offset, paper_width))
+    dots.add(to_rounded_point(seg.start, scale_factor, rotate, x_offset, y_offset))
     return
 
   pos = 0
   while pos < 1:
-    dots.add(to_rounded_point(seg.point(pos), scale_factor, rotate, x_offset, y_offset, paper_width))
+    dots.add(to_rounded_point(seg.point(pos), scale_factor, rotate, x_offset, y_offset))
     pos += step
-  dots.add(to_rounded_point(seg.point(1), scale_factor, rotate, x_offset, y_offset, paper_width))
+  dots.add(to_rounded_point(seg.point(1), scale_factor, rotate, x_offset, y_offset))
 
 def paths_to_dots(paths, attributes, paper_size, rotate, margin):
   def update_bbox(path, xmin, xmax, ymin, ymax):
@@ -94,24 +96,29 @@ def paths_to_dots(paths, attributes, paper_size, rotate, margin):
   paper_width = paper_size[0] - (2 * margin)
   paper_height = paper_size[1] - (2 * margin)
 
+  # rotating involves swapping x and y, which is why they are the wrong way around below
+  # svg is resized to fit the page and all blank space around the edges removed, so the image is translated to the top left, by subtracting the min value of x and y, then translated by the margin so the image is not right at the edge
   if rotate:
     scale_factor = calculate_scale_factor(ymin, ymax, xmin, xmax, paper_width, paper_height)
+    y_offset = paper_width + margin + (ymin * scale_factor) # to perform the double flip, we scale by negative scale factor, which is why we add the ymin not subtract it.
+    x_offset = margin - xmin * scale_factor
   else:
     scale_factor = calculate_scale_factor(xmin, xmax, ymin, ymax, paper_width, paper_height)
+    x_offset = margin - xmin * scale_factor
+    y_offset = margin - ymin * scale_factor
 
   # plot paths as dots
   for path in parsed_paths:
     for seg in path:
-      path_to_dots(seg, dots, scale_factor, rotate, margin, margin, paper_width) # that dots array is passed by reference because python is confusing 
+      path_to_dots(seg, dots, scale_factor, rotate, x_offset, y_offset) # that dots array is passed by reference because python is confusing
 
-  return dots, (xmin * scale_factor, xmax * scale_factor, ymin * scale_factor, ymax * scale_factor)
+  return dots
 
 def ibe_header(paper_width, paper_length):
   chars_per_line, lines_per_page = calculate_cell_parameters(paper_width, paper_length)
   return f"DPA172,CH{chars_per_line},LP{lines_per_page},GS1,MI1,FO0,BI0,TM0,DP2,AT0,BT0,LS1,TD0,PL{paper_length}0,PW{paper_width}0,LO0,MC1;FOR0:0,WX{paper_width},HY{paper_length};"
 
-def write_ibe(dots, bounds, filename, paper_size):
-  xmin, xmax, ymin, ymax = bounds
+def write_ibe(dots, filename, paper_size):
   wx, hy = paper_size
 
   with open(filename, "w", encoding="utf-8") as f:
@@ -144,7 +151,7 @@ if __name__ == '__main__':
   paths, attributes = svg2paths(svg_filepath)
 
   paper_size = calculate_paper_size(args.paper_size)
-  dots, bounds = paths_to_dots(paths, attributes, paper_size, args.landscape, MARGIN)
+  dots = paths_to_dots(paths, attributes, paper_size, args.landscape, MARGIN)
   dots = sort_dots(list(dots))
 
-  write_ibe(dots, bounds, ibe_filepath, paper_size)
+  write_ibe(dots, ibe_filepath, paper_size)
