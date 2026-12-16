@@ -5,7 +5,7 @@ from pathlib import Path
 import argparse
 from svgpathtools import svg2paths, parse_path
 from functools import cmp_to_key
-from math import ceil, sqrt
+from math import floor, ceil, sqrt
 
 PITCH = 2 # how close together to place dots in mm
 MARGIN = 15.0 # margin surrounding image in mm
@@ -13,10 +13,7 @@ A3_LONG_SIDE = 420 # length of the long side of a3 paper in mm. largest the embo
 PAPER_SIZES = [
   'a3', 'a4', 'a5'
 ]
-# number of Braille cells by paper size
-PAPER_CHARS = {
-  "a4": (35, 29)
-}
+BRAILLE_CELL_SPACING = (6,10) # horizontal and vertical spacing for Braille cell, used to calculate cells per line nad lines per page
 
 # arguments
 parser = argparse.ArgumentParser("path2dots")
@@ -36,6 +33,12 @@ def calculate_paper_size(paper_size, flip):
     return (round(long_side), round(short_side))
 
   return (round(short_side), round(long_side))
+
+def calculate_cell_parameters(paper_width, paper_length):
+  horizontal_spacing , vertical_spacing = BRAILLE_CELL_SPACING
+  cells_per_line = floor(paper_width / horizontal_spacing)
+  lines_per_page = floor(paper_length / vertical_spacing)
+  return cells_per_line, lines_per_page
 
 def to_rounded_point(p, scale_factor, x_offset, y_offset):
   return (
@@ -98,7 +101,7 @@ def paths_to_dots(paths, attributes, paper_size, margin):
   return dots, (xmin * scale_factor, xmax * scale_factor, ymin * scale_factor, ymax * scale_factor)
 
 def ibe_header(paper_width, paper_length):
-  chars_per_line, lines_per_page = PAPER_CHARS["a4"]
+  chars_per_line, lines_per_page = calculate_cell_parameters(paper_width, paper_length)
   return f"DPA172,CH{chars_per_line},LP{lines_per_page},GS1,MI1,FO0,BI0,TM0,DP2,AT0,BT0,LS1,TD0,PL{paper_length}0,PW{paper_width}0,LO0,MC1;FOR0:0,WX{paper_width},HY{paper_length};"
 
 def write_ibe(dots, bounds, filename, paper_size, flip):
