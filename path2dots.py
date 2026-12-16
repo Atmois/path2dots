@@ -41,12 +41,15 @@ def to_rounded_point(p, scale_factor, rotate, x_offset, y_offset):
   def transform(v, scale, translate):
     return (v * scale) + translate
 
+  def round_point_zero_five(m):
+    return round(2 * m, 1) / 2
+
   # for rotated, we swap x and y and then mirror the x-coordinates
   # x = width / 2 - (x - width / 2) = width - x = -x + width
   p1 = transform(p.imag, -scale_factor, y_offset) if rotate else transform(p.real, scale_factor, x_offset)
   p2 = transform(p.real, scale_factor, x_offset) if rotate else transform(p.imag, scale_factor, y_offset)
 
-  return (round(p1, 2), round(p2, 2))
+  return (round_point_zero_five(p1), round_point_zero_five(p2))
 
 def path_to_dots(seg, dots, scale_factor, rotate, x_offset, y_offset):
   try:
