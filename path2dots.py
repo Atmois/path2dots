@@ -61,11 +61,6 @@ def path_to_dots(seg, dots, scale_factor, x_offset, y_offset):
   dots.add(to_rounded_point(seg.point(1), scale_factor, x_offset, y_offset))
 
 def paths_to_dots(paths, attributes, paper_size, margin):
-  dots = set()
-  xmin = None
-  xmax = None
-  ymin = None
-  ymax = None
   def update_bbox(path, xmin, xmax, ymin, ymax):
     x1, x2, y1, y2 = path.bbox()
     xmin = min(xmin or x1, x1)
@@ -74,6 +69,8 @@ def paths_to_dots(paths, attributes, paper_size, margin):
     ymax = max(ymax or y2, y2)
     return xmin, xmax, ymin, ymax
 
+  dots = set() # to avoid including duplicate dots
+  xmin, xmax, ymin, ymax = None, None, None, None
   # parse paths and compute bounds
   parsed_paths = []
   for _, v in enumerate(attributes):
