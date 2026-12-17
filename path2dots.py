@@ -75,9 +75,9 @@ def paths_to_dots(paths, attributes, paper_size, rotate, margin):
     return xmin, xmax, ymin, ymax
 
   def calculate_scale_factor(xmin, xmax, ymin, ymax, paper_width, paper_height):
-    scale_factor = paper_width / (xmax - xmin)
+    scale_factor = paper_width / ((xmax - xmin) or 1)
     if (ymax - ymin) * scale_factor > paper_height: # too big, do other way
-      scale_factor = paper_height / (ymax - ymin)
+      scale_factor = paper_height / ((ymax - ymin) or 1)
 
     return scale_factor
 
