@@ -6,6 +6,7 @@ import argparse
 from svgpathtools import svg2paths, parse_path
 from functools import cmp_to_key
 from math import floor, ceil, sqrt
+from time import time
 
 PITCH = 2 # how close together to place dots in mm
 SPACING = 1.5 # spacing in mm between two dots
@@ -171,8 +172,11 @@ if __name__ == '__main__':
 
   paths, attributes = svg2paths(svg_filepath)
 
+  start = time()
   paper_size = calculate_paper_size(args.paper_size)
   dots = paths_to_dots(paths, attributes, paper_size, args.landscape, MARGIN)
   dots = sort_dots(list(dots))
+  end = time()
+  print(f"Processed '{ibe_filepath}'\nCreated {len(dots)} dots from {len(paths)} paths in {end - start:.3f} seconds")
 
   write_ibe(dots, ibe_filepath, paper_size)
