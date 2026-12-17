@@ -8,6 +8,7 @@ from functools import cmp_to_key
 from math import floor, ceil, sqrt
 
 PITCH = 2 # how close together to place dots in mm
+SPACING = 1.5 # spacing in mm between two dots
 MARGIN = 15.0 # margin surrounding image in mm
 A3_LONG_SIDE = 420 # length of the long side of a3 paper in mm. largest the embosser can take
 PAPER_SIZES = [
@@ -51,19 +52,36 @@ def to_rounded_point(p, scale_factor, rotate, x_offset, y_offset):
 
   return (round_point_zero_five(p1), round_point_zero_five(p2))
 
+def add_dot(dots, new_dot, scale_factor, rotate, x_offset, y_offset):
+  def too_close(p1, p2):
+    x1, y1 = p1
+    x2, y2 = p2
+    # lazy pythagoras
+    return abs((x2 - x1)**2 + (y2 - y1)**2) <= SPACING**2
+
+  # convert to tuple, scale, rotate and translate
+  new_dot = to_rounded_point(new_dot, scale_factor, rotate, x_offset, y_offset)
+
+  # decide whether to add it to the array --- are any other dots too close?
+  for dot in dots:
+    if too_close(dot, new_dot):
+      return
+
+  dots.add(new_dot)
+
 def path_to_dots(seg, dots, scale_factor, rotate, x_offset, y_offset):
   try:
     step = PITCH / ceil(seg.length() * scale_factor)  
   except ZeroDivisionError:
     # zero length means start == end. plot the start point
-    dots.add(to_rounded_point(seg.start, scale_factor, rotate, x_offset, y_offset))
+    add_dot(dots, seg.start, scale_factor, rotate, x_offset, y_offset)
     return
 
   pos = 0
   while pos < 1:
-    dots.add(to_rounded_point(seg.point(pos), scale_factor, rotate, x_offset, y_offset))
+    add_dot(dots, seg.point(pos), scale_factor, rotate, x_offset, y_offset)
     pos += step
-  dots.add(to_rounded_point(seg.point(1), scale_factor, rotate, x_offset, y_offset))
+  add_dot(dots, seg.point(1), scale_factor, rotate, x_offset, y_offset)
 
 def paths_to_dots(paths, attributes, paper_size, rotate, margin):
   def update_bbox(path, xmin, xmax, ymin, ymax):
